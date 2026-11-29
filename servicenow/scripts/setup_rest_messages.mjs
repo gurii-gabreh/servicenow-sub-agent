@@ -111,11 +111,12 @@ const REST_MESSAGES = [
       // Moz Blogは"https://moz.com/blog/feed"がリダイレクトするplain-http版の
       // "http://feedpress.me/mozblog"だと環境によって解決に失敗するため、https版を直接指定する。
       { function_name: "searchenginejournal", rest_endpoint: "https://www.searchenginejournal.com/feed/" },
-      { function_name: "mozblog", rest_endpoint: "https://feedpress.me/mozblog" },
+      // 2026-11-29: feedpress.me/mozblogは2021-09-17で更新が止まっていた(Moz側が配信元を変更)。
+      // 実地確認で最新記事(2026-11-28)が載るMoz公式の https://moz.com/feeds/blog.rss (RSS 2.0)へ差し替え(ユーザー承認、計画#17)。
+      { function_name: "mozblog", rest_endpoint: "https://moz.com/feeds/blog.rss" },
       { function_name: "fastcompanyworklife", rest_endpoint: "https://www.fastcompany.com/work-life/rss" },
       { function_name: "allworkspace", rest_endpoint: "https://allwork.space/feed/" },
       { function_name: "guardianwork", rest_endpoint: "https://www.theguardian.com/money/work-and-careers/rss" },
-      { function_name: "epi", rest_endpoint: "https://www.epi.org/feed/" },
       // 2026-11-08追加(category 11: 開発の失敗談・よくあるエラー、要件定義〜実装〜テスト)。
       // manager-roomでの相談「要件定義・実装・テスト含めて、開発時の失敗談やよくあるエラーを
       // 収集しておいたほうが良い」への対応。全5件、verify_source_urls.mjsで実地検証済み
@@ -216,7 +217,12 @@ const REST_MESSAGES = [
 // スキーマを推測で決め打ちしない」に基づく)。
 
 // 過去に存在した情報源のうち、廃止されたHTTPメソッド。存在すれば削除する(冪等: 無ければ何もしない)。
-const REMOVED_METHODS = [{ restMessageName: "AI Research - Blog RSS", function_name: "anthropic" }];
+// 2026-11-29: EPI(epi)を除外。https://www.epi.org/feed/ の最新記事が2020-08で更新が止まっており、内容も米国の賃金・組合・労働法の政策が中心で、
+// ユーザーの目的「世の中の仕事の流れを知り、AIに任せる課題を見つける」にはFast Company(Work Life)・Allwork.Space・Guardianで足りるため(ユーザー承認、計画#17)。
+const REMOVED_METHODS = [
+  { restMessageName: "AI Research - Blog RSS", function_name: "anthropic" },
+  { restMessageName: "AI Research - Blog RSS", function_name: "epi" },
+];
 
 function log(...args) {
   console.log(...args);

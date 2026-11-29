@@ -154,13 +154,13 @@ const SOURCES = [
   {
     // moz.com/blog/feedのリダイレクト先(plain http版だと環境によって名前解決に失敗するため、
     // https版を直接検証する。setup_rest_messages.mjsのmozblogメソッドと値を揃えること)。
-    label: "Moz Blog RSS (feedpress.me)",
-    url: "https://feedpress.me/mozblog",
+    label: "Moz Blog RSS (moz.com公式、2026-11-29にfeedpress.meから差し替え)",
+    url: "https://moz.com/feeds/blog.rss",
     expect: (body) => body.includes("<item") || body.includes("<entry"),
     expectDesc: "<item> または <entry> を含むRSS/Atom XML",
   },
   // 2026-10-10追加(category 9: 働き方の動向)。setup_rest_messages.mjsの
-  // fastcompanyworklife/allworkspace/guardianwork/epiメソッドと値を揃えること。
+  // fastcompanyworklife/allworkspace/guardianworkメソッドと値を揃えること(epiは2026-11-29に除外)。
   {
     label: "Fast Company (Work Life) RSS",
     url: "https://www.fastcompany.com/work-life/rss",
@@ -176,12 +176,6 @@ const SOURCES = [
   {
     label: "The Guardian (Work & Careers) RSS",
     url: "https://www.theguardian.com/money/work-and-careers/rss",
-    expect: (body) => body.includes("<item") || body.includes("<entry"),
-    expectDesc: "<item> または <entry> を含むRSS/Atom XML",
-  },
-  {
-    label: "Economic Policy Institute RSS",
-    url: "https://www.epi.org/feed/",
     expect: (body) => body.includes("<item") || body.includes("<entry"),
     expectDesc: "<item> または <entry> を含むRSS/Atom XML",
   },

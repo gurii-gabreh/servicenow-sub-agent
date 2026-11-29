@@ -13,10 +13,10 @@
 //                                   "marktechpost" / "bytebytego" / "infoq" / "martinfowler" /
 //                                   "architectureweekly" / "geminideepmind" / "anthropicreleases" /
 //                                   "anthropicnews" / "searchenginejournal" / "mozblog" /
-//                                   "fastcompanyworklife" / "allworkspace" / "guardianwork" / "epi" /
+//                                   "fastcompanyworklife" / "allworkspace" / "guardianwork" /
 //                                   "qiitapoem" / "qiitaantipattern" / "zennpostmortem" /
 //                                   "devtopostmortem" / "devtodebugging"
-//                                   (guardianwork〜epiの4件は2026-10-10追加、category 8/9。
+//                                   (searchenginejournal〜guardianworkは2026-10-10追加、category 8/9。epiは2026-11-29に除外。
 //                                   qiitapoem〜devtodebuggingの5件は2026-11-08追加、category 11)
 //   - "AI Research - Devpost"      HTTPメソッド "hackathons"(2026-09-29追加、category 7)
 //   - "AI Research - YouTube"      HTTPメソッド "aitech" / "aitrend" / "trendjp" / "trendworld"
@@ -162,7 +162,6 @@
         fastcompanyworklife: CATEGORY.WORK_STYLE,
         allworkspace: CATEGORY.WORK_STYLE,
         guardianwork: CATEGORY.WORK_STYLE,
-        epi: CATEGORY.WORK_STYLE,
         // 2026-11-08追記: 開発の失敗談・よくあるエラー(観点11)。Qiita「ポエム」タグは個人の
         // 開発経験談・振り返り記事が多く投稿される場であることから、「アンチパターン」タグは
         // 設計・実装上の失敗パターンの記事が中心であることから採用。Zenn「postmortem」トピックは
@@ -772,7 +771,6 @@
     fetchBlogRss("fastcompanyworklife", "fastcompanyworklife", "Fast Company (Work Life)");
     fetchBlogRss("allworkspace", "allworkspace", "Allwork.Space");
     fetchBlogRss("guardianwork", "guardianwork", "The Guardian (Work & Careers)");
-    fetchBlogRss("epi", "epi", "Economic Policy Institute");
     fetchBlogRss("qiitapoem", "qiitapoem", "Qiita (タグ: ポエム)");
     fetchBlogRss("qiitaantipattern", "qiitaantipattern", "Qiita (タグ: アンチパターン)");
     fetchBlogRss("zennpostmortem", "zennpostmortem", "Zenn (トピック: postmortem)");

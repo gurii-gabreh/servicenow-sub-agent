@@ -38,11 +38,10 @@ ServiceNow PDI(Personal Developer Instance、`dev395932.service-now.com`)上で�
 | Anthropic News | 生HTML(RSSではない) | `https://www.anthropic.com/news` (実機検証済み、2026-09-06。認証不要・GET。2026-11-29にサイトの作り直しへ対応し、クラス名に頼らず`<li>`/`<article>`内の見出し・リンク・`<time>`で記事一覧をパース。詳細は下記) |
 | Devpost | API(JSON) | `https://devpost.com/api/hackathons?page=1` (実機検証済み、2026-09-29。category 7用。詳細は下記「ハッカソン情報(category 7)」参照) |
 | Search Engine Journal | RSS | `https://www.searchenginejournal.com/feed/` (実機検証済み、2026-10-10。category 8用) |
-| Moz Blog | RSS | `https://feedpress.me/mozblog` (実機検証済み、2026-10-10。category 8用。`moz.com/blog/feed`はこのURLへリダイレクトされるが、リダイレクト先がplain httpのため実行環境によって名前解決に失敗することがあり、https版のこのURLを直接指定する) |
+| Moz Blog | RSS | `https://moz.com/feeds/blog.rss` (2026-11-29に差し替え。旧`https://feedpress.me/mozblog`は2021-09-17で更新停止していた。実地確認で最新記事2026-11-28を確認。category 8用) |
 | Fast Company (Work Life) | RSS | `https://www.fastcompany.com/work-life/rss` (実機検証済み、2026-10-10。category 9用・最先端の働き方) |
 | Allwork.Space | RSS | `https://allwork.space/feed/` (実機検証済み、2026-10-10。category 9用・最先端の働き方) |
 | The Guardian (Work & Careers) | RSS | `https://www.theguardian.com/money/work-and-careers/rss` (実機検証済み、2026-10-10。category 9用・一般的な働き方) |
-| Economic Policy Institute (EPI) | RSS | `https://www.epi.org/feed/` (実機検証済み、2026-10-10。category 9用・近未来的な働き方、労働市場の研究機関) |
 | YouTube Data API v3 | API(JSON) | `https://www.googleapis.com/youtube/v3/search` ・ `https://www.googleapis.com/youtube/v3/videos` (実機検証済み、2026-10-18追加・同日中に方式修正。category 2/5/10用。**唯一APIキー認証が必要**。詳細は下記「YouTube Data API v3(category 2/5/10)」参照) |
 | AIBL(AI Business Labo) | MCP(JSON-RPC・POST) | `https://aibl-portal.com/api/mcp` の`list_news`(2026-11-21追加、category 2。無料会員のAPIキーでBearer認証。キーはGitHub Actions SecretsのAIBL_API_KEY→`servicenow/scripts/setup_aibl_api_key.mjs`がシステムプロパティ`aibl.api_key`(password2)へ設定し、ジョブが実行時にAuthorizationヘッダーへ付与。利用規約第6条(無断複製・転載の禁止)に配慮し、**タイトル・URL・公開日・AIBLカテゴリのみ保存し要約文は保存しない**。2026-11-21時点でMCPの最新記事が11/06までしか返らない事象あり(原因未確認)のため取得範囲は直近30日) |
 | Qiita (タグ: ポエム) | Atom | `https://qiita.com/tags/ポエム/feed.atom` (実機検証済み、2026-11-08。category 11用。個人の開発経験談・振り返り記事が多く投稿されるタグ) |
@@ -81,6 +80,7 @@ YouTube Data API v3を除く全てはAPIキー・OAuth等の認証情報が不�
 manager-roomでの個人のキャリア実績作りの相談(37歳の節目に、資格試験の勉強と並行して、仕事以外の場での実績作りの手段を増やしたい)から、情報収集手段を広げられないか検討した一部。「SEOキーワードから世の中の動向を調査したい」「働き方(最先端/一般的/近未来的)を調査したい」という要望があり、以下の経緯で情報源を選定した。
 
 - **Google Trendsは見送った**: 検索ボリューム指数そのものを無料・利用規約上クリーンに取得する公式手段(API)が存在しない。無料の代替手段はpytrends等の非公式スクレイパーのみで、Googleの利用規約上「automated queries」が明確に禁止されている領域に抵触するグレーゾーンのため、採用しなかった(詳細はprogress-tracker-dashboardのconcept-log.json参照)。
+- **2026-11-29、Economic Policy Institute(EPI)を情報源から除外**: `https://www.epi.org/feed/`の最新記事が2020-08で更新が止まっていたうえ、内容が米国の賃金・労働組合・労働法などの政策中心で、目的(世の中の仕事の流れを知り、AIに任せる課題を見つける)にはFast Company(Work Life)・Allwork.Space・The Guardian(Work & Careers)で足りるため(ユーザー承認)。既に作成済みのHTTPメソッドは`setup_rest_messages.mjs`の`REMOVED_METHODS`で自動削除する。
 - **公式RSSを提供している業界メディアを採用**: 代わりに、サイト側が機械読み取り用に正式に用意しているRSS/Atomフィードのみを対象にした(スクレイピングではないため利用規約上の懸念が無い)。category 8(世の中の動向・SEO/マーケティング業界)はSearch Engine Journal・Moz Blog、category 9(働き方の動向)はFast Company(Work Life)・Allwork.Space(いずれも最先端)・The Guardian(Work & Careers、一般的)・Economic Policy Institute(近未来的・労働市場の研究機関)を採用した。全件、実際にcurlでHTTP 200・`<item>`形式のRSSであることを実地検証済み(2026-10-10)。
 - **見送った候補**: Hacker BackNews/HBR/BBC Worklife/HR Executive/SHRM/WEFのagenda feedは、URLが現在のサイト構成と合わず404、またはWAF(Webアプリケーションファイアウォール)によるアクセス拒否(403)で取得できなかったため見送った。架空のURLを使わない方針(CLAUDE.mdルール1)に基づき、確認できたものだけを採用している。
 - **u_category選択肢(Choice)の追加が別途必要**: このリポジトリのスクリプトはsys_rest_message/sys_rest_message_fnのみを自動作成し、u_ai_research_itemのu_categoryフィールドのChoice定義automationは行っていない(category 6/7の追加時も同様)。ServiceNow Studio側で、u_categoryのChoiceリストに`8`(世の中の動向・SEO)・`9`(働き方の動向)を手動で追加する必要がある。
