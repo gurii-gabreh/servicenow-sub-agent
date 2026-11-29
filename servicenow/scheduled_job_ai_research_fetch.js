@@ -411,6 +411,34 @@
     // (tmp_inspect_anthropic_news.mjs、実際の生HTML)で確認した。ページ内には「Featured」領域(トップの
     // 注目記事、ネストが深く抽出しづらい)と「PublicationList」領域(時系列の全記事一覧、構造がシンプル)
     // の2種類のリストがあるが、後者だけで全記事を時系列に網羅できるため、後者のみを対象にする。
+    // 2026-11-29改修(ユーザー指示「情報取得方法を更新して取得できるようにして」、計画#11):
+    // サイトの作り直しで「PublicationList-module-scss-module__<hash>__listItem」のクラスが無くなり、
+    // 記事が0件になっていた(新しい一覧は「bxgyUW_row」等の別のクラス名)。クラス名はビルドのたびに
+    // 変わるため、今後はクラス名に頼らず、HTMLの意味のある要素だけで読む方式にした:
+    //   1件のかたまり=<li>または<article>、見出し=その中の<h2>/<h3>、記事URL=見出しを囲む<a href>、
+    //   日付=その中の最初の<time>。
+    // 実データ(2026-11-29取得の https://www.anthropic.com/news)で22件の記事・日付が取れることを確認済み。
+    // 公式RSSが無い状況は変わらない(https://www.anthropic.com/rss.xml・/news/rss.xml はどちらも404を確認)。
+    function parseAnthropicNewsHtml(body) {
+        var items = [];
+        var seen = {};
+        var blockRe = /<(li|article)\b[^>]*>([\s\S]*?)<\/\1>/g;
+        var m;
+        while ((m = blockRe.exec(body)) !== null) {
+            var block = m[2];
+            var a = /<a\b[^>]*href="(\/[^"#?]*)"[^>]*>(?:\s*<(?!\/a)[^>]+>)*\s*<h[23]\b[^>]*>([\s\S]*?)<\/h[23]>/.exec(block);
+            if (!a) continue;
+            var href = a[1];
+            var title = a[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').trim();
+            if (!title || seen[href]) continue;
+            var t = /<time\b[^>]*>([^<]+)<\/time>/.exec(block);
+            var cat = /<a\b[^>]*href="\/news\/[a-z-]+"[^>]*>([A-Za-z ]{3,30})<\/a>/.exec(block);
+            seen[href] = true;
+            items.push({ href: href, title: title, date: t ? t[1].trim() : "", category: cat ? cat[1] : "" });
+        }
+        return items;
+    }
+
     function fetchAnthropicNewsHtml() {
         try {
             var r = new sn_ws.RESTMessageV2("AI Research - Blog RSS", "anthropicnews");
@@ -419,33 +447,20 @@
                 stats.errors.push("Anthropic News: HTTP " + response.getStatusCode());
                 return;
             }
-            var body = response.getBody();
-            // <li><a href="/news/xxx" class="PublicationList-module-scss-module__<hash>__listItem">...</a></li>
-            // ハッシュ部分(例: KxYrHG)はビルドのたびに変わりうるため、\w+で許容する。
-            var itemRe = /<li>\s*<a href="(\/news\/[^"]+)"[^>]*class="PublicationList-module-scss-module__\w+__listItem"[^>]*>([\s\S]*?)<\/a>\s*<\/li>/g;
-            var m;
-            var found = 0;
-            while ((m = itemRe.exec(body)) !== null) {
-                var href = m[1];
-                var block = m[2];
-                var dateText = extractTagByClassSuffix(block, "time", "PublicationList-module-scss-module__", "__date");
-                var subject = extractTagByClassSuffix(block, "span", "PublicationList-module-scss-module__", "__subject");
-                var title = extractTagByClassSuffix(block, "span", "PublicationList-module-scss-module__", "__title");
-                if (!title) continue; // タイトルが取れない=想定した構造ではない(サイト側の変更の可能性)ため安全にスキップ
+            var list = parseAnthropicNewsHtml(response.getBody());
+            list.forEach(function (it) {
                 insertItem({
                     category: CATEGORY.AI_TREND,
-                    title: title,
-                    summary: subject ? ("(" + subject + ") Anthropic公式ニュース") : "Anthropic公式ニュース",
-                    sourceUrl: "https://www.anthropic.com" + href,
+                    title: it.title,
+                    summary: it.category ? ("(" + it.category + ") Anthropic公式ニュース") : "Anthropic公式ニュース",
+                    sourceUrl: "https://www.anthropic.com" + it.href,
                     sourceName: "Anthropic News",
-                    publishedAt: dateText
+                    publishedAt: it.date
                 });
-                found++;
-            }
-            if (found === 0) {
-                // 想定した構造の記事が1件も取れなかった=サイトのHTML構造が変わった可能性が高い。
-                // 静かに0件のまま終わらせず、エラーとして記録して気づけるようにする。
-                stats.errors.push("Anthropic News: 想定した構造(PublicationList)の記事が0件。サイトのHTML構造が変わった可能性(README「既知の制約」参照)");
+            });
+            if (list.length === 0) {
+                // 1件も取れない=ページの作りが大きく変わった可能性が高い。静かに0件で終わらせず、気づけるようにする。
+                stats.errors.push("Anthropic News: 記事が0件(<li>/<article>内の見出しリンクが見つからない)。サイトの作りが変わった可能性(README「既知の制約」参照)");
             }
         } catch (e) {
             stats.errors.push("Anthropic News: " + e);

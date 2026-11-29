@@ -119,11 +119,13 @@ const SOURCES = [
   // のfetchAnthropicNewsHtml()が依存する構造(PublicationList-module-scss-module__<hash>__listItem)が
   // 実際に存在するかを、このチェックでも同じ条件で継続監視する(サイト再デプロイでクラス名の
   // ハッシュ部分が変わっても、接頭辞・接尾辞が変わらない限りは検出できる設計)。
+  // 2026-11-29: サイトの作り直しでPublicationListのクラスが無くなり取得0件になったため、
+  // fetchAnthropicNewsHtml()と同じく、クラス名に頼らず<li>/<article>・見出し・<time>で判定する形に変更。
   {
     label: "Anthropic News page (raw HTML)",
     url: "https://www.anthropic.com/news",
-    expect: (body) => /class="PublicationList-module-scss-module__\w+__listItem"/.test(body),
-    expectDesc: 'PublicationList-module-scss-module__<hash>__listItem 形式のクラスを持つ<li>要素(記事一覧)を含むHTML',
+    expect: (body) => /<(li|article)\b[^>]*>[\s\S]*?<a\b[^>]*href="\/news\/[^"]+"[^>]*>(?:\s*<(?!\/a)[^>]+>)*\s*<h[23]\b/.test(body) && /<time\b[^>]*>[^<]+<\/time>/.test(body),
+    expectDesc: '<li>/<article>内に、見出し(<h2>/<h3>)を囲む/news/へのリンクと<time>を含むHTML(2026-11-29、クラス名に頼らない判定へ変更)',
   },
   {
     // 2026-09-29追加(PTD-065、category 7): setup_rest_messages.mjsのhackathonsメソッドと
