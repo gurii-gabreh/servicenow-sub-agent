@@ -1,6 +1,6 @@
 {
   "schema": "servicenow-sub-agent category6 issue extraction v1",
-  "description": "data/research-items.jsonのカテゴリ6(世の中のニーズ・困りごと)681件全件(捨て案も含め一切フィルタリングなし)について、Claude Codeのresearchサブエージェント10体を並列実行し、記事ごとに概要をポイント整理した列(summaryPoints)と課題を箇条書きにした列(issuePoints)を抽出したもの。progress-tracker-dashboardのdashboard.html「🔍調査資料」タブにも同内容を反映している。ユーザー指示(2026-10-30〜31)により作成。 2026-11-13追記: 10/31作成後に収集されたカテゴリ6の未収録113件(11/6〜11/12収集分)を、同じ方式(researchサブエージェント2体並列・フィルタリングなし)で追加した(ユーザー指示「今あるキュレーションを全て反映して」)。",
+  "description": "data/research-items.jsonのカテゴリ6(世の中のニーズ・困りごと)681件全件(捨て案も含め一切フィルタリングなし)について、Claude Codeのresearchサブエージェント10体を並列実行し、記事ごとに概要をポイント整理した列(summaryPoints)と課題を箇条書きにした列(issuePoints)を抽出したもの。progress-tracker-dashboardのdashboard.html「🔍調査資料」タブにも同内容を反映している。ユーザー指示(2026-10-30〜31)により作成。 2026-11-13追記: 10/31作成後に収集されたカテゴリ6の未収録113件(11/6〜11/12収集分)を、同じ方式(researchサブエージェント2体並列・フィルタリングなし)で追加した(ユーザー指示「今あるキュレーションを全て反映して」)。 【⭐AIおすすめ(2026-11-29追加、PTD-153。AI最新情報のPTD-136と同じルール)】このファイルに項目を新しく記録・要約したその回に限り、その回に追加した項目の中から特に読む価値が高いものを選び、項目に`recommended: true`と`recommendedAt: \"YYYY-MM-DD\"`(JSTの実施日)を付ける。件数の目安なし、該当なしなら0件でよい。過去の回の項目のrecommendedは変更しない(さかのぼって付けない)。記録を伴わない単独の付け直しはしない。⭐を付けた項目はユーザーへ報告する。ダッシュボードでは💾保存とは別の読み取り専用⭐列として表示される。",
   "sourceFile": "data/research-items.json (category=6のみ)",
   "generatedAt": "2026-11-12T16:20:53.000Z",
   "generatedBy": "Claude Code (progress-tracker-dashboard manager-room, research subagent x10 parallel)",
