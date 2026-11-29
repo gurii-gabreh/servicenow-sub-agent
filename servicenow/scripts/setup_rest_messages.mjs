@@ -216,6 +216,13 @@ const REST_MESSAGES = [
 // 見てから採否を判断する(この時点ではREST Message化していない。CLAUDE.mdルール1「未知の
 // スキーマを推測で決め打ちしない」に基づく)。
 
+// 既存のHTTPメソッドのendpointを、明示的に書き換えてよい項目だけの一覧(2026-11-29追加、計画#17)。
+// fromに一致するときだけtoへ書き換える。ここに無い項目は従来どおり上書きしない(警告のみ)。
+const ENDPOINT_OVERRIDES = [
+  // Moz: feedpress.me/mozblogは2021-09-17で更新停止。Moz公式の新しいRSSへ差し替え。
+  { restMessageName: "AI Research - Blog RSS", function_name: "mozblog", from: "https://feedpress.me/mozblog", to: "https://moz.com/feeds/blog.rss" },
+];
+
 // 過去に存在した情報源のうち、廃止されたHTTPメソッド。存在すれば削除する(冪等: 無ければ何もしない)。
 // 2026-11-29: EPI(epi)を除外。https://www.epi.org/feed/ の最新記事が2020-08で更新が止まっており、内容も米国の賃金・組合・労働法の政策が中心で、
 // ユーザーの目的「世の中の仕事の流れを知り、AIに任せる課題を見つける」にはFast Company(Work Life)・Allwork.Space・Guardianで足りるため(ユーザー承認、計画#17)。
@@ -255,9 +262,24 @@ async function ensureMethod(client, token, restMessage, method, authInheritValue
     if (existing) {
       log(`  [スキップ] HTTPメソッド "${method.function_name}" は既に存在 (sys_id=${existing.sys_id})`);
       if (existing.rest_endpoint && existing.rest_endpoint !== method.rest_endpoint) {
-        log(
-          `  [警告] endpointが想定と異なる(既存設定は変更していません)。想定=${method.rest_endpoint} 実際=${existing.rest_endpoint}`
+        // 2026-11-29: 原則は既存設定を上書きしない(誤上書き防止)。ただしENDPOINT_OVERRIDESに
+        // 明示した項目だけは、記載した旧URLのときに限り新URLへ書き換える(計画#17、ユーザー選択
+        // 「Mozだけ上書きする仕組み(推奨)」)。
+        const ov = ENDPOINT_OVERRIDES.find(
+          (o) => o.restMessageName === restMessage.name && o.function_name === method.function_name
         );
+        if (ov && existing.rest_endpoint === ov.from && method.rest_endpoint === ov.to) {
+          if (DRY_RUN) {
+            log(`  [dry-run] endpointを書き換え予定: ${ov.from} → ${ov.to}`);
+          } else {
+            await client.api(token, "PATCH", `/api/now/table/sys_rest_message_fn/${existing.sys_id}`, { rest_endpoint: ov.to });
+            log(`  [更新] endpointを書き換え: ${ov.from} → ${ov.to}`);
+          }
+        } else {
+          log(
+            `  [警告] endpointが想定と異なる(既存設定は変更していません)。想定=${method.rest_endpoint} 実際=${existing.rest_endpoint}`
+          );
+        }
       }
       return existing;
     }
